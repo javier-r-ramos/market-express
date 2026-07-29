@@ -71,6 +71,7 @@ model Product {
   minStock      Int       @default(0)
   unit          String    @default("unidad")
   qrCode        String    @unique
+  barcode       String?   @unique
   imageUrl      String?
   active        Boolean   @default(true)
   createdAt     DateTime  @default(now())
