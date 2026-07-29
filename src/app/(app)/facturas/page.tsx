@@ -1,10 +1,87 @@
-export default function FacturasPage() {
+import Link from "next/link";
+import { requireUser } from "@/lib/session";
+import { prisma } from "@/lib/prisma";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { formatMoney, formatDateOnly } from "@/lib/format";
+import { Plus } from "lucide-react";
+
+export default async function FacturasPage() {
+  await requireUser();
+
+  const invoices = await prisma.invoice.findMany({
+    orderBy: { createdAt: "desc" },
+    include: { user: { select: { name: true } } },
+  });
+
   return (
-    <div>
-      <h1 className="text-2xl font-bold tracking-tight">Facturas</h1>
-      <p className="mt-2 text-muted-foreground">
-        El módulo de facturas y OCR se construirá más adelante.
-      </p>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Facturas</h1>
+          <p className="mt-1 text-muted-foreground">
+            Sube la foto de una factura de proveedor para registrar la compra.
+          </p>
+        </div>
+        <Button asChild className="gap-2">
+          <Link href="/facturas/nueva">
+            <Plus className="h-4 w-4" />
+            Nueva factura
+          </Link>
+        </Button>
+      </div>
+
+      <div className="overflow-x-auto rounded-md border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Proveedor</TableHead>
+              <TableHead>Fecha</TableHead>
+              <TableHead>Registrada por</TableHead>
+              <TableHead>Total</TableHead>
+              <TableHead>Estado</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {invoices.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
+                  Aún no hay facturas registradas.
+                </TableCell>
+              </TableRow>
+            )}
+            {invoices.map((invoice) => (
+              <TableRow key={invoice.id} className="cursor-pointer">
+                <TableCell>
+                  <Link href={`/facturas/${invoice.id}`} className="block font-medium">
+                    {invoice.supplierName || "Sin proveedor"}
+                  </Link>
+                </TableCell>
+                <TableCell className="text-muted-foreground">
+                  {invoice.invoiceDate ? formatDateOnly(invoice.invoiceDate) : "—"}
+                </TableCell>
+                <TableCell className="text-muted-foreground">
+                  {invoice.user.name}
+                </TableCell>
+                <TableCell>{invoice.total ? formatMoney(Number(invoice.total)) : "—"}</TableCell>
+                <TableCell>
+                  <Badge variant={invoice.status === "CONFIRMED" ? "outline" : "secondary"}>
+                    {invoice.status === "CONFIRMED" ? "Confirmada" : "Pendiente"}
+                  </Badge>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }

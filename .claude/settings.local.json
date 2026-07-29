@@ -43,7 +43,18 @@
       "Bash(curl -s \"http://localhost:3000/_next/static/css/app/layout.css?v=1785366420353\" -o /tmp/compiled.css)",
       "Read(//tmp/**)",
       "Bash(curl -sI \"http://localhost:3000/_next/static/css/app/layout.css?v=1785366458741\")",
-      "Bash(tee /tmp/add_barcode.sql)"
+      "Bash(tee /tmp/add_barcode.sql)",
+      "Bash(mkdir -p \"/Users/javier.r/tienda_soft/src/app/\\(app\\)/facturas/nueva\" \"/Users/javier.r/tienda_soft/src/app/\\(app\\)/facturas/[id]\")",
+      "Bash(convert -size 900x700 xc:white -font Courier -pointsize 28 -fill black -annotate +40+60 @/private/tmp/claude-501/-Users-javier-r-tienda-soft/0961abcb-2735-42f8-bc65-be79a29ffd81/scratchpad/invoice_text.txt /private/tmp/claude-501/-Users-javier-r-tienda-soft/0961abcb-2735-42f8-bc65-be79a29ffd81/scratchpad/test_invoice.png)",
+      "Bash(convert -list font)",
+      "Bash(node --env-file=.env -e ' *)",
+      "Bash(npx --yes tsx -e ' *)",
+      "Bash(node --env-file=.env --import tsx scripts/smoke-ocr.ts \"/private/tmp/claude-501/-Users-javier-r-tienda-soft/0961abcb-2735-42f8-bc65-be79a29ffd81/scratchpad/test_invoice.png\")",
+      "Bash(curl -sI \"https://kaolvrutszsionuutgnr.supabase.co/storage/v1/object/public/market-express/invoices/test-invoice-smoke.png\")",
+      "Bash(node --env-file=.env --import tsx -e ' *)",
+      "Bash(node -e \"console.log\\(Intl.DateTimeFormat\\(\\).resolvedOptions\\(\\).timeZone\\)\")",
+      "Bash(node -e \"console.log\\(new Date\\('2026-07-15'\\).toLocaleDateString\\('es'\\)\\)\")",
+      "Bash(git restore *)"
     ]
   }
 }
