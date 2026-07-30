@@ -65,7 +65,8 @@
       "Bash(tee /tmp/customers_cash_migration.sql)",
       "Bash(mkdir -p \"/Users/javier.r/tienda_soft/src/app/\\(app\\)/clientes/[id]\")",
       "Bash(python3 -c ' *)",
-      "Bash(node -e \"console.log\\(require\\('./node_modules/tailwindcss/package.json'\\).version\\)\")"
+      "Bash(node -e \"console.log\\(require\\('./node_modules/tailwindcss/package.json'\\).version\\)\")",
+      "Bash(./node_modules/.bin/dotenvx run *)"
     ]
   }
 }
