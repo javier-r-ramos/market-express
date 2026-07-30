@@ -50,13 +50,12 @@ export function UsersTable({
   }
 
   return (
-    <div className="rounded-md border">
+    <div className="overflow-x-auto rounded-lg border">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Nombre</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead>Rol</TableHead>
+            <TableHead>Usuario</TableHead>
+            <TableHead className="hidden sm:table-cell">Rol</TableHead>
             <TableHead>Estado</TableHead>
             <TableHead className="text-right">Acciones</TableHead>
           </TableRow>
@@ -64,17 +63,23 @@ export function UsersTable({
         <TableBody>
           {users.map((user) => (
             <TableRow key={user.id}>
-              <TableCell className="font-medium">{user.name}</TableCell>
-              <TableCell className="text-muted-foreground">
-                {user.email}
-              </TableCell>
               <TableCell>
+                <p className="font-medium leading-tight">{user.name}</p>
+                <p className="text-xs text-muted-foreground">{user.email}</p>
+                <Badge
+                  variant={user.role === "ADMIN" ? "default" : "secondary"}
+                  className="mt-1 sm:hidden"
+                >
+                  {user.role === "ADMIN" ? "Administrador" : "Empleado"}
+                </Badge>
+              </TableCell>
+              <TableCell className="hidden sm:table-cell">
                 <Badge variant={user.role === "ADMIN" ? "default" : "secondary"}>
                   {user.role === "ADMIN" ? "Administrador" : "Empleado"}
                 </Badge>
               </TableCell>
               <TableCell>
-                <Badge variant={user.active ? "outline" : "destructive"}>
+                <Badge variant={user.active ? "success" : "destructive"}>
                   {user.active ? "Activo" : "Inactivo"}
                 </Badge>
               </TableCell>

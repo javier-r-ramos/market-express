@@ -10,7 +10,7 @@ export default async function SetupPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-secondary/60 via-background to-background p-4">
       <SetupForm />
     </div>
   );

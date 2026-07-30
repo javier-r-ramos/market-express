@@ -39,6 +39,43 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/usuarios", label: "Usuarios", icon: Users, adminOnly: true },
 ];
 
+function Logo() {
+  return (
+    <div className="flex items-center gap-2.5">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+        <Store className="h-5 w-5" />
+      </div>
+      <div className="leading-tight">
+        <p className="font-bold tracking-tight">Market Express</p>
+        <p className="text-xs text-muted-foreground">Panel de tienda</p>
+      </div>
+    </div>
+  );
+}
+
+function UserBadge({ user }: { user: { name: string; role: Role } }) {
+  const initials = user.name
+    .split(" ")
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
+  return (
+    <div className="flex items-center gap-3 rounded-lg bg-muted/60 p-2.5">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground">
+        {initials}
+      </div>
+      <div className="min-w-0 leading-tight">
+        <p className="truncate text-sm font-medium">{user.name}</p>
+        <p className="text-xs text-muted-foreground">
+          {user.role === "ADMIN" ? "Administrador" : "Empleado"}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function NavLinks({
   role,
   onNavigate,
@@ -60,9 +97,9 @@ function NavLinks({
               href={item.href}
               onClick={onNavigate}
               className={cn(
-                "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                 isActive
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-primary text-primary-foreground shadow-sm"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
@@ -84,17 +121,14 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
-      <aside className="hidden w-64 shrink-0 border-r bg-card p-4 md:flex md:flex-col">
-        <div className="mb-6 flex items-center gap-2 px-2">
-          <Store className="h-5 w-5" />
-          <span className="font-semibold">Market Express</span>
+    <div className="flex min-h-screen flex-col bg-muted/30 md:flex-row">
+      <aside className="hidden w-64 shrink-0 flex-col border-r bg-card p-4 md:flex">
+        <div className="mb-6 px-1">
+          <Logo />
         </div>
         <NavLinks role={user.role} />
-        <div className="mt-auto space-y-2 border-t pt-4">
-          <p className="truncate px-2 text-sm text-muted-foreground">
-            {user.name} · {user.role === "ADMIN" ? "Administrador" : "Empleado"}
-          </p>
+        <div className="mt-auto space-y-3 border-t pt-4">
+          <UserBadge user={user} />
           <Button
             variant="outline"
             size="sm"
@@ -108,27 +142,20 @@ export function AppShell({
       </aside>
 
       <header className="flex items-center justify-between border-b bg-card p-3 md:hidden">
-        <div className="flex items-center gap-2">
-          <Store className="h-5 w-5" />
-          <span className="font-semibold">Market Express</span>
-        </div>
+        <Logo />
         <Sheet>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon">
               <Menu className="h-5 w-5" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-64 p-4">
-            <SheetTitle className="mb-4 flex items-center gap-2">
-              <Store className="h-5 w-5" />
-              Market Express
+          <SheetContent side="left" className="flex w-72 flex-col p-4">
+            <SheetTitle className="mb-6">
+              <Logo />
             </SheetTitle>
             <NavLinks role={user.role} />
-            <div className="mt-6 space-y-2 border-t pt-4">
-              <p className="truncate px-2 text-sm text-muted-foreground">
-                {user.name} ·{" "}
-                {user.role === "ADMIN" ? "Administrador" : "Empleado"}
-              </p>
+            <div className="mt-auto space-y-3 border-t pt-4">
+              <UserBadge user={user} />
               <Button
                 variant="outline"
                 size="sm"
@@ -143,7 +170,9 @@ export function AppShell({
         </Sheet>
       </header>
 
-      <main className="flex-1 overflow-x-hidden p-4 md:p-6">{children}</main>
+      <main className="flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-8">
+        <div className="mx-auto w-full max-w-6xl">{children}</div>
+      </main>
     </div>
   );
 }

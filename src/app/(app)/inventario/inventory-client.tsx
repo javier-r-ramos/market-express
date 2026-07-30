@@ -177,8 +177,8 @@ export function InventoryClient({
           <TableHeader>
             <TableRow>
               <TableHead>Producto</TableHead>
-              <TableHead>Categoría</TableHead>
-              <TableHead>Precio venta</TableHead>
+              <TableHead className="hidden sm:table-cell">Categoría</TableHead>
+              <TableHead className="hidden sm:table-cell">Precio venta</TableHead>
               <TableHead>Stock</TableHead>
               {isAdmin && <TableHead className="text-right">Acciones</TableHead>}
             </TableRow>
@@ -216,25 +216,28 @@ export function InventoryClient({
                           {product.unit}
                           {!product.active && " · inactivo"}
                         </p>
+                        <p className="text-xs text-muted-foreground sm:hidden">
+                          {product.categoryName ?? "Sin categoría"} · {formatMoney(product.salePrice)}
+                        </p>
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="text-muted-foreground">
+                  <TableCell className="hidden text-muted-foreground sm:table-cell">
                     {product.categoryName ?? "—"}
                   </TableCell>
-                  <TableCell>{formatMoney(product.salePrice)}</TableCell>
+                  <TableCell className="hidden sm:table-cell">{formatMoney(product.salePrice)}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <span>{product.stock}</span>
-                      {lowStock && <Badge variant="destructive">Bajo</Badge>}
+                      {lowStock && <Badge variant="warning">Bajo</Badge>}
                     </div>
                   </TableCell>
                   {isAdmin && (
                     <TableCell>
-                      <div className="flex justify-end gap-1">
+                      <div className="flex justify-end gap-0.5">
                         <Button
                           variant="ghost"
-                          size="icon"
+                          size="icon-sm"
                           title="Ver código QR"
                           onClick={() => setQrProduct(product)}
                         >
@@ -242,7 +245,7 @@ export function InventoryClient({
                         </Button>
                         <Button
                           variant="ghost"
-                          size="icon"
+                          size="icon-sm"
                           title="Ajustar stock"
                           onClick={() => setStockProduct(product)}
                         >
@@ -250,7 +253,7 @@ export function InventoryClient({
                         </Button>
                         <Button
                           variant="ghost"
-                          size="icon"
+                          size="icon-sm"
                           title="Editar"
                           onClick={() => openEdit(product)}
                         >

@@ -1,3 +1,4 @@
+import { DollarSign, TrendingUp, Receipt, ArrowLeftRight } from "lucide-react";
 import { requireAdmin } from "@/lib/session";
 import {
   resolveDateRange,
@@ -12,8 +13,45 @@ import {
 import { DateRangePicker } from "./date-range-picker";
 import { ReportCharts } from "./report-charts";
 import { TopProductsTable } from "./top-products-table";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { formatMoney } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+function KpiCard({
+  icon: Icon,
+  color,
+  label,
+  value,
+  hint,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  color: "primary" | "chart-2" | "warning" | "chart-4";
+  label: string;
+  value: React.ReactNode;
+  hint?: React.ReactNode;
+}) {
+  const colorClasses: Record<typeof color, string> = {
+    primary: "bg-primary/10 text-primary",
+    "chart-2": "bg-[hsl(var(--chart-2))]/10 text-[hsl(var(--chart-2))]",
+    warning: "bg-warning/15 text-warning",
+    "chart-4": "bg-[hsl(var(--chart-4))]/10 text-[hsl(var(--chart-4))]",
+  };
+
+  return (
+    <Card>
+      <CardContent className="flex items-start gap-3 pt-6">
+        <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", colorClasses[color])}>
+          <Icon className="h-5 w-5" />
+        </div>
+        <div className="min-w-0">
+          <p className="text-sm text-muted-foreground">{label}</p>
+          <p className="text-2xl font-bold tracking-tight">{value}</p>
+          {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
 
 export default async function ReportesPage({
   searchParams,
@@ -51,57 +89,33 @@ export default async function ReportesPage({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Ventas totales
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{formatMoney(summary.totalAmount)}</p>
-            <p className="text-xs text-muted-foreground">
-              {summary.transactionCount} transacciones
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Ganancia bruta
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{formatMoney(grossProfit.profit)}</p>
-            <p className="text-xs text-muted-foreground">
-              Ingresos {formatMoney(grossProfit.revenue)} · Costo {formatMoney(grossProfit.cost)}
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Gastos (facturas)
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{formatMoney(expenses)}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Movimiento de inventario
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm">
-              Entradas: <span className="font-semibold">{stockBalance.entradasPorFacturas}</span>
-            </p>
-            <p className="text-sm">
-              Salidas: <span className="font-semibold">{stockBalance.salidasPorVentas}</span>
-            </p>
-          </CardContent>
-        </Card>
+        <KpiCard
+          icon={DollarSign}
+          color="primary"
+          label="Ventas totales"
+          value={formatMoney(summary.totalAmount)}
+          hint={`${summary.transactionCount} transacciones`}
+        />
+        <KpiCard
+          icon={TrendingUp}
+          color="chart-2"
+          label="Ganancia bruta"
+          value={formatMoney(grossProfit.profit)}
+          hint={`Ingresos ${formatMoney(grossProfit.revenue)} · Costo ${formatMoney(grossProfit.cost)}`}
+        />
+        <KpiCard
+          icon={Receipt}
+          color="warning"
+          label="Gastos (facturas)"
+          value={formatMoney(expenses)}
+        />
+        <KpiCard
+          icon={ArrowLeftRight}
+          color="chart-4"
+          label="Movimiento de inventario"
+          value={`+${stockBalance.entradasPorFacturas} / -${stockBalance.salidasPorVentas}`}
+          hint="Entradas por facturas / salidas por ventas"
+        />
       </div>
 
       <ReportCharts daily={daily} topProducts={topProducts} />

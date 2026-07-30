@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -55,15 +56,17 @@ export function SalesHistory({ role, sales }: { role: Role; sales: Sale[] }) {
   }
 
   return (
-    <div>
-      <h2 className="text-lg font-semibold">Ventas recientes</h2>
-      <div className="mt-2 overflow-x-auto rounded-md border">
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Ventas recientes</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="overflow-x-auto rounded-lg border">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Fecha</TableHead>
-              <TableHead>Vendedor</TableHead>
-              <TableHead>Productos</TableHead>
+              <TableHead>Venta</TableHead>
+              <TableHead className="hidden sm:table-cell">Productos</TableHead>
               <TableHead>Total</TableHead>
               <TableHead>Estado</TableHead>
               {role === "ADMIN" && <TableHead className="text-right">Acciones</TableHead>}
@@ -73,7 +76,7 @@ export function SalesHistory({ role, sales }: { role: Role; sales: Sale[] }) {
             {sales.length === 0 && (
               <TableRow>
                 <TableCell
-                  colSpan={role === "ADMIN" ? 6 : 5}
+                  colSpan={role === "ADMIN" ? 5 : 4}
                   className="py-6 text-center text-muted-foreground"
                 >
                   Aún no hay ventas registradas.
@@ -82,14 +85,16 @@ export function SalesHistory({ role, sales }: { role: Role; sales: Sale[] }) {
             )}
             {sales.map((sale) => (
               <TableRow key={sale.id} className={sale.status === "CANCELLED" ? "opacity-50" : ""}>
-                <TableCell className="text-muted-foreground">
-                  {new Date(sale.createdAt).toLocaleString("es")}
-                </TableCell>
-                <TableCell>{sale.userName}</TableCell>
-                <TableCell>{sale.itemCount}</TableCell>
-                <TableCell>{formatMoney(sale.total)}</TableCell>
                 <TableCell>
-                  <Badge variant={sale.status === "COMPLETED" ? "outline" : "destructive"}>
+                  <p className="text-sm leading-tight">
+                    {new Date(sale.createdAt).toLocaleString("es")}
+                  </p>
+                  <p className="text-xs text-muted-foreground">{sale.userName}</p>
+                </TableCell>
+                <TableCell className="hidden sm:table-cell">{sale.itemCount}</TableCell>
+                <TableCell className="font-medium">{formatMoney(sale.total)}</TableCell>
+                <TableCell>
+                  <Badge variant={sale.status === "COMPLETED" ? "success" : "destructive"}>
                     {sale.status === "COMPLETED" ? "Completada" : "Anulada"}
                   </Badge>
                 </TableCell>
@@ -106,7 +111,8 @@ export function SalesHistory({ role, sales }: { role: Role; sales: Sale[] }) {
             ))}
           </TableBody>
         </Table>
-      </div>
+        </div>
+      </CardContent>
 
       <Dialog open={Boolean(target)} onOpenChange={(o) => !o && setTarget(null)}>
         <DialogContent className="sm:max-w-xs">
@@ -126,6 +132,6 @@ export function SalesHistory({ role, sales }: { role: Role; sales: Sale[] }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </Card>
   );
 }

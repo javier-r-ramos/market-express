@@ -24,7 +24,7 @@ export default async function FacturasPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Facturas</h1>
           <p className="mt-1 text-muted-foreground">
@@ -39,13 +39,12 @@ export default async function FacturasPage() {
         </Button>
       </div>
 
-      <div className="overflow-x-auto rounded-md border">
+      <div className="overflow-x-auto rounded-lg border">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Proveedor</TableHead>
-              <TableHead>Fecha</TableHead>
-              <TableHead>Registrada por</TableHead>
+              <TableHead>Factura</TableHead>
+              <TableHead className="hidden sm:table-cell">Registrada por</TableHead>
               <TableHead>Total</TableHead>
               <TableHead>Estado</TableHead>
             </TableRow>
@@ -53,7 +52,7 @@ export default async function FacturasPage() {
           <TableBody>
             {invoices.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
+                <TableCell colSpan={4} className="py-8 text-center text-muted-foreground">
                   Aún no hay facturas registradas.
                 </TableCell>
               </TableRow>
@@ -61,19 +60,24 @@ export default async function FacturasPage() {
             {invoices.map((invoice) => (
               <TableRow key={invoice.id} className="cursor-pointer">
                 <TableCell>
-                  <Link href={`/facturas/${invoice.id}`} className="block font-medium">
-                    {invoice.supplierName || "Sin proveedor"}
+                  <Link href={`/facturas/${invoice.id}`} className="block">
+                    <p className="font-medium leading-tight">
+                      {invoice.supplierName || "Sin proveedor"}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {invoice.invoiceDate ? formatDateOnly(invoice.invoiceDate) : "Sin fecha"}
+                      <span className="sm:hidden"> · {invoice.user.name}</span>
+                    </p>
                   </Link>
                 </TableCell>
-                <TableCell className="text-muted-foreground">
-                  {invoice.invoiceDate ? formatDateOnly(invoice.invoiceDate) : "—"}
-                </TableCell>
-                <TableCell className="text-muted-foreground">
+                <TableCell className="hidden text-muted-foreground sm:table-cell">
                   {invoice.user.name}
                 </TableCell>
-                <TableCell>{invoice.total ? formatMoney(Number(invoice.total)) : "—"}</TableCell>
+                <TableCell className="font-medium">
+                  {invoice.total ? formatMoney(Number(invoice.total)) : "—"}
+                </TableCell>
                 <TableCell>
-                  <Badge variant={invoice.status === "CONFIRMED" ? "outline" : "secondary"}>
+                  <Badge variant={invoice.status === "CONFIRMED" ? "success" : "warning"}>
                     {invoice.status === "CONFIRMED" ? "Confirmada" : "Pendiente"}
                   </Badge>
                 </TableCell>

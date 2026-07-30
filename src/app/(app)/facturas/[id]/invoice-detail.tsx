@@ -103,10 +103,15 @@ function ItemRow({
   if (readOnly) {
     return (
       <TableRow>
-        <TableCell>{item.productName}</TableCell>
-        <TableCell>{item.quantity}</TableCell>
-        <TableCell>{formatMoney(item.unitCost)}</TableCell>
-        <TableCell>{formatMoney(item.subtotal)}</TableCell>
+        <TableCell>
+          {item.productName}
+          <p className="text-xs text-muted-foreground sm:hidden">
+            {item.quantity} × {formatMoney(item.unitCost)}
+          </p>
+        </TableCell>
+        <TableCell className="hidden sm:table-cell">{item.quantity}</TableCell>
+        <TableCell className="hidden sm:table-cell">{formatMoney(item.unitCost)}</TableCell>
+        <TableCell className="font-medium">{formatMoney(item.subtotal)}</TableCell>
       </TableRow>
     );
   }
@@ -288,7 +293,7 @@ export function InvoiceDetail({ invoice, products }: { invoice: Invoice; product
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold tracking-tight">Factura</h1>
-        <Badge variant={readOnly ? "outline" : "secondary"}>
+        <Badge variant={readOnly ? "success" : "warning"}>
           {readOnly ? "Confirmada" : "Pendiente de revisión"}
         </Badge>
       </div>
@@ -374,8 +379,12 @@ export function InvoiceDetail({ invoice, products }: { invoice: Invoice; product
               <TableHeader>
                 <TableRow>
                   <TableHead>Producto</TableHead>
-                  <TableHead>Cantidad</TableHead>
-                  <TableHead>Costo unitario</TableHead>
+                  <TableHead className={readOnly ? "hidden sm:table-cell" : ""}>
+                    Cantidad
+                  </TableHead>
+                  <TableHead className={readOnly ? "hidden sm:table-cell" : ""}>
+                    Costo unitario
+                  </TableHead>
                   <TableHead>Subtotal</TableHead>
                   {!readOnly && <TableHead />}
                 </TableRow>

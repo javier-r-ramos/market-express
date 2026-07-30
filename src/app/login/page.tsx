@@ -6,6 +6,7 @@ import { signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { Store } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,8 +53,11 @@ function LoginForm() {
   }
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
+    <Card className="w-full max-w-sm shadow-lg">
+      <CardHeader className="flex flex-col items-center text-center">
+        <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
+          <Store className="h-6 w-6" />
+        </div>
         <CardTitle className="text-2xl">Market Express</CardTitle>
         <CardDescription>Ingresa con tu cuenta para continuar</CardDescription>
       </CardHeader>
@@ -108,7 +112,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-secondary/60 via-background to-background p-4">
       <Suspense fallback={null}>
         <LoginForm />
       </Suspense>

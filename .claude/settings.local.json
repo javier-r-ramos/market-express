@@ -54,7 +54,14 @@
       "Bash(node --env-file=.env --import tsx -e ' *)",
       "Bash(node -e \"console.log\\(Intl.DateTimeFormat\\(\\).resolvedOptions\\(\\).timeZone\\)\")",
       "Bash(node -e \"console.log\\(new Date\\('2026-07-15'\\).toLocaleDateString\\('es'\\)\\)\")",
-      "Bash(git restore *)"
+      "Bash(git restore *)",
+      "Bash(sed -i '' 's/<Badge variant={user.active ? \"outline\" : \"destructive\"}>/<Badge variant={user.active ? \"success\" : \"destructive\"}>/' \"src/app/\\(app\\)/usuarios/users-table.tsx\")",
+      "Bash(sed -i '' 's/<Badge variant={sale.status === \"COMPLETED\" ? \"outline\" : \"destructive\"}>/<Badge variant={sale.status === \"COMPLETED\" ? \"success\" : \"destructive\"}>/' \"src/app/\\(app\\)/ventas/sales-history.tsx\")",
+      "Bash(sed -i '' 's/{lowStock && <Badge variant=\"destructive\">Bajo<\\\\/Badge>}/{lowStock \\\\&\\\\& <Badge variant=\"warning\">Bajo<\\\\/Badge>}/' \"src/app/\\(app\\)/inventario/inventory-client.tsx\")",
+      "Bash(sed -i '' 's/{lowStock && <Badge variant=\"destructive\">Bajo<\\\\/Badge>}/{lowStock \\\\&\\\\& <Badge variant=\"warning\">Bajo<\\\\/Badge>}/' \"src/app/\\(app\\)/inventario/producto/[qrCode]/product-scan-detail.tsx\")",
+      "Bash(sed -i '' 's/<Badge variant={invoice.status === \"CONFIRMED\" ? \"outline\" : \"secondary\"}>/<Badge variant={invoice.status === \"CONFIRMED\" ? \"success\" : \"warning\"}>/' \"src/app/\\(app\\)/facturas/page.tsx\")",
+      "WebFetch(domain:treinta.co)",
+      "Bash(npx next *)"
     ]
   }
 }

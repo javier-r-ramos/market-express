@@ -113,7 +113,7 @@ export function ProductScanDetail({ product, role }: { product: Product; role: R
               <p className="text-muted-foreground">Stock actual</p>
               <p className="flex items-center gap-2 font-medium">
                 {product.stock}
-                {lowStock && <Badge variant="destructive">Bajo</Badge>}
+                {lowStock && <Badge variant="warning">Bajo</Badge>}
               </p>
             </div>
             <div>
