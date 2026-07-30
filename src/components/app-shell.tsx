@@ -9,6 +9,8 @@ import {
   Receipt,
   BarChart3,
   Users,
+  Contact,
+  Wallet,
   LogOut,
   Menu,
   Store,
@@ -33,8 +35,10 @@ type NavItem = {
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/ventas", label: "Ventas", icon: ShoppingCart },
+  { href: "/caja", label: "Caja", icon: Wallet },
   { href: "/inventario", label: "Inventario", icon: Package },
   { href: "/facturas", label: "Facturas", icon: Receipt },
+  { href: "/clientes", label: "Clientes", icon: Contact },
   { href: "/reportes", label: "Reportes", icon: BarChart3, adminOnly: true },
   { href: "/usuarios", label: "Usuarios", icon: Users, adminOnly: true },
 ];

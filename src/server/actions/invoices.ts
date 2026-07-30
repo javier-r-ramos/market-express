@@ -73,6 +73,29 @@ export async function createInvoiceFromPhoto(
   return { success: true, data: { id: invoice.id } };
 }
 
+export async function createManualInvoice(
+  input: InvoiceHeaderInput
+): Promise<ActionResult<{ id: string }>> {
+  const user = await requireUser();
+
+  const parsed = invoiceHeaderSchema.safeParse(input);
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0].message };
+  }
+
+  const invoice = await prisma.invoice.create({
+    data: {
+      userId: user.id,
+      imageUrl: null,
+      supplierName: parsed.data.supplierName || null,
+      invoiceDate: parsed.data.invoiceDate ? new Date(parsed.data.invoiceDate) : null,
+    },
+  });
+
+  revalidatePath("/facturas");
+  return { success: true, data: { id: invoice.id } };
+}
+
 async function assertPendingInvoice(invoiceId: string) {
   const invoice = await prisma.invoice.findUnique({ where: { id: invoiceId } });
   if (!invoice) throw new Error("Factura no encontrada");

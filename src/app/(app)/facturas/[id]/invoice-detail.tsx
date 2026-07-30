@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { toast } from "sonner";
-import { CheckCircle2, ChevronDown, Trash2 } from "lucide-react";
+import { CheckCircle2, ChevronDown, Receipt, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,7 +47,7 @@ type Invoice = {
   id: string;
   supplierName: string | null;
   invoiceDate: string | null;
-  imageUrl: string;
+  imageUrl: string | null;
   ocrRawText: string | null;
   status: "PENDING" | "CONFIRMED";
   total: number | null;
@@ -304,13 +304,20 @@ export function InvoiceDetail({ invoice, products }: { invoice: Invoice; product
             <CardTitle className="text-base">Foto de la factura</CardTitle>
           </CardHeader>
           <CardContent>
-            <Image
-              src={invoice.imageUrl}
-              alt="Factura"
-              width={500}
-              height={600}
-              className="w-full rounded-md object-contain"
-            />
+            {invoice.imageUrl ? (
+              <Image
+                src={invoice.imageUrl}
+                alt="Factura"
+                width={500}
+                height={600}
+                className="w-full rounded-md object-contain"
+              />
+            ) : (
+              <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed bg-muted text-muted-foreground">
+                <Receipt className="h-10 w-10" />
+                <span className="text-sm">Factura registrada manualmente, sin foto.</span>
+              </div>
+            )}
           </CardContent>
         </Card>
 

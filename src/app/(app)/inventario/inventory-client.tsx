@@ -13,6 +13,7 @@ import {
   QrCode,
   Search,
   FolderPlus,
+  Trash2,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -41,7 +42,7 @@ import { formatMoney } from "@/lib/format";
 import { ProductFormDialog, type ProductForEdit } from "./product-form-dialog";
 import { StockAdjustmentDialog } from "./stock-adjustment-dialog";
 import { QrCodeDialog } from "./qr-code-dialog";
-import { findProductByQrCode, createCategory } from "@/server/actions/products";
+import { findProductByQrCode, createCategory, deleteProduct } from "@/server/actions/products";
 
 type ProductRow = ProductForEdit & {
   categoryName: string | null;
@@ -71,6 +72,8 @@ export function InventoryClient({
   const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [notFoundCode, setNotFoundCode] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ProductRow | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -113,6 +116,27 @@ export function InventoryClient({
       categoryName: product.category?.name ?? null,
       active: product.active,
     });
+  }
+
+  async function handleDelete() {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
+    try {
+      const result = await deleteProduct(deleteTarget.id);
+      if (!result.success) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success(
+        result.data.deactivated
+          ? "El producto tiene historial y se desactivó en lugar de eliminarse"
+          : "Producto eliminado"
+      );
+      setDeleteTarget(null);
+      router.refresh();
+    } finally {
+      setIsDeleting(false);
+    }
   }
 
   async function handleCreateCategory() {
@@ -259,6 +283,14 @@ export function InventoryClient({
                         >
                           <Pencil className="h-4 w-4" />
                         </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          title="Eliminar"
+                          onClick={() => setDeleteTarget(product)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </div>
                     </TableCell>
                   )}
@@ -311,6 +343,26 @@ export function InventoryClient({
           <DialogFooter>
             <Button variant="outline" onClick={() => setNotFoundCode(null)}>
               Cerrar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={Boolean(deleteTarget)} onOpenChange={(o) => !o && setDeleteTarget(null)}>
+        <DialogContent className="sm:max-w-xs">
+          <DialogHeader>
+            <DialogTitle>Eliminar producto</DialogTitle>
+            <DialogDescription>
+              ¿Seguro que quieres eliminar &quot;{deleteTarget?.name}&quot;? Si tiene ventas o
+              facturas asociadas, se desactivará en lugar de eliminarse por completo.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteTarget(null)}>
+              Cancelar
+            </Button>
+            <Button variant="destructive" disabled={isDeleting} onClick={handleDelete}>
+              {isDeleting ? "Eliminando..." : "Sí, eliminar"}
             </Button>
           </DialogFooter>
         </DialogContent>

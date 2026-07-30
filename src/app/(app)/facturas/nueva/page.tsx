@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/session";
-import { UploadInvoiceForm } from "./upload-invoice-form";
+import { NewInvoiceForm } from "./new-invoice-form";
 
 export default async function NuevaFacturaPage() {
   await requireUser();
@@ -8,10 +8,10 @@ export default async function NuevaFacturaPage() {
     <div className="mx-auto max-w-md space-y-4">
       <h1 className="text-2xl font-bold tracking-tight">Nueva factura</h1>
       <p className="text-muted-foreground">
-        Sube o toma una foto de la factura. Extraeremos el texto automáticamente
-        para que solo tengas que revisarlo y corregirlo.
+        Sube o toma una foto de la factura para extraer el texto automáticamente, o
+        regístrala manualmente si no tienes una foto a mano.
       </p>
-      <UploadInvoiceForm />
+      <NewInvoiceForm />
     </div>
   );
 }

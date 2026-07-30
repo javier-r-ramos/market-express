@@ -4,12 +4,20 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { toast } from "sonner";
-import { Search, ScanLine, Plus, Minus, Trash2, Package, ShoppingCart } from "lucide-react";
+import { Search, ScanLine, Plus, Minus, Trash2, Package, ShoppingCart, Banknote, HandCoins } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { QrScannerDialog } from "@/components/qr-scanner-dialog";
+import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/format";
 import { findProductByQrCode } from "@/server/actions/products";
 import { createSale } from "@/server/actions/sales";
@@ -24,6 +32,8 @@ type Product = {
   qrCode: string;
 };
 
+type Customer = { id: string; name: string };
+
 type CartLine = {
   productId: string;
   name: string;
@@ -32,12 +42,20 @@ type CartLine = {
   maxStock: number;
 };
 
-export function PosClient({ products }: { products: Product[] }) {
+export function PosClient({
+  products,
+  customers,
+}: {
+  products: Product[];
+  customers: Customer[];
+}) {
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<CartLine[]>([]);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [isCharging, setIsCharging] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<"CASH" | "CREDIT">("CASH");
+  const [customerId, setCustomerId] = useState("");
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -118,10 +136,15 @@ export function PosClient({ products }: { products: Product[] }) {
 
   async function handleCheckout() {
     if (!cart.length) return;
+    if (paymentMethod === "CREDIT" && !customerId) {
+      toast.error("Selecciona un cliente para vender al fiado");
+      return;
+    }
     setIsCharging(true);
     try {
       const result = await createSale(
-        cart.map((l) => ({ productId: l.productId, quantity: l.quantity }))
+        cart.map((l) => ({ productId: l.productId, quantity: l.quantity })),
+        { customerId: customerId || undefined, paymentMethod }
       );
       if (!result.success) {
         toast.error(result.error);
@@ -129,6 +152,8 @@ export function PosClient({ products }: { products: Product[] }) {
       }
       toast.success("Venta registrada");
       setCart([]);
+      setPaymentMethod("CASH");
+      setCustomerId("");
       router.refresh();
     } finally {
       setIsCharging(false);
@@ -250,6 +275,55 @@ export function PosClient({ products }: { products: Product[] }) {
 
             {cart.length > 0 && (
               <>
+                <div className="space-y-2 border-t pt-3">
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMethod("CASH")}
+                      className={cn(
+                        "flex items-center justify-center gap-2 rounded-md border py-2 text-sm font-medium transition-colors",
+                        paymentMethod === "CASH"
+                          ? "border-primary bg-primary/10 text-primary"
+                          : "text-muted-foreground hover:bg-muted"
+                      )}
+                    >
+                      <Banknote className="h-4 w-4" />
+                      Efectivo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMethod("CREDIT")}
+                      className={cn(
+                        "flex items-center justify-center gap-2 rounded-md border py-2 text-sm font-medium transition-colors",
+                        paymentMethod === "CREDIT"
+                          ? "border-warning bg-warning/15 text-warning"
+                          : "text-muted-foreground hover:bg-muted"
+                      )}
+                    >
+                      <HandCoins className="h-4 w-4" />
+                      Fiado
+                    </button>
+                  </div>
+                  {paymentMethod === "CREDIT" && (
+                    <Select value={customerId} onValueChange={setCustomerId}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecciona un cliente" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {customers.map((c) => (
+                          <SelectItem key={c.id} value={c.id}>
+                            {c.name}
+                          </SelectItem>
+                        ))}
+                        {customers.length === 0 && (
+                          <p className="p-2 text-sm text-muted-foreground">
+                            Crea un cliente primero en la sección Clientes.
+                          </p>
+                        )}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </div>
                 <div className="flex items-center justify-between border-t pt-3 text-lg font-semibold">
                   <span>Total</span>
                   <span>{formatMoney(total)}</span>

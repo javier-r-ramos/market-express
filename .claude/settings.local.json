@@ -61,7 +61,11 @@
       "Bash(sed -i '' 's/{lowStock && <Badge variant=\"destructive\">Bajo<\\\\/Badge>}/{lowStock \\\\&\\\\& <Badge variant=\"warning\">Bajo<\\\\/Badge>}/' \"src/app/\\(app\\)/inventario/producto/[qrCode]/product-scan-detail.tsx\")",
       "Bash(sed -i '' 's/<Badge variant={invoice.status === \"CONFIRMED\" ? \"outline\" : \"secondary\"}>/<Badge variant={invoice.status === \"CONFIRMED\" ? \"success\" : \"warning\"}>/' \"src/app/\\(app\\)/facturas/page.tsx\")",
       "WebFetch(domain:treinta.co)",
-      "Bash(npx next *)"
+      "Bash(npx next *)",
+      "Bash(tee /tmp/customers_cash_migration.sql)",
+      "Bash(mkdir -p \"/Users/javier.r/tienda_soft/src/app/\\(app\\)/clientes/[id]\")",
+      "Bash(python3 -c ' *)",
+      "Bash(node -e \"console.log\\(require\\('./node_modules/tailwindcss/package.json'\\).version\\)\")"
     ]
   }
 }

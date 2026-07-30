@@ -6,7 +6,7 @@ import { SalesHistory } from "./sales-history";
 export default async function VentasPage() {
   const user = await requireUser();
 
-  const [products, sales] = await Promise.all([
+  const [products, sales, customers] = await Promise.all([
     prisma.product.findMany({
       where: { active: true },
       orderBy: { name: "asc" },
@@ -25,8 +25,14 @@ export default async function VentasPage() {
       take: 20,
       include: {
         user: { select: { name: true } },
+        customer: { select: { name: true } },
         items: { select: { id: true } },
       },
+    }),
+    prisma.customer.findMany({
+      where: { active: true },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true },
     }),
   ]);
 
@@ -42,6 +48,7 @@ export default async function VentasPage() {
           imageUrl: p.imageUrl,
           qrCode: p.qrCode,
         }))}
+        customers={customers}
       />
 
       <SalesHistory
@@ -50,6 +57,8 @@ export default async function VentasPage() {
           id: s.id,
           createdAt: s.createdAt.toISOString(),
           userName: s.user.name,
+          customerName: s.customer?.name ?? null,
+          paymentMethod: s.paymentMethod,
           total: Number(s.total),
           status: s.status,
           itemCount: s.items.length,

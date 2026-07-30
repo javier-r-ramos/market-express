@@ -11,7 +11,8 @@ type ActionResult<T = undefined> =
 type CartItem = { productId: string; quantity: number };
 
 export async function createSale(
-  items: CartItem[]
+  items: CartItem[],
+  options?: { customerId?: string; paymentMethod?: "CASH" | "CREDIT" }
 ): Promise<ActionResult<{ id: string }>> {
   const user = await requireUser();
 
@@ -20,6 +21,13 @@ export async function createSale(
   }
   if (items.some((i) => !Number.isInteger(i.quantity) || i.quantity <= 0)) {
     return { success: false, error: "Cantidades inválidas en el carrito" };
+  }
+
+  const paymentMethod = options?.paymentMethod ?? "CASH";
+  const customerId = options?.customerId;
+
+  if (paymentMethod === "CREDIT" && !customerId) {
+    return { success: false, error: "Selecciona un cliente para vender al fiado" };
   }
 
   try {
@@ -63,10 +71,19 @@ export async function createSale(
         });
       }
 
+      const roundedTotal = Number(total.toFixed(2));
+
+      const openSession = await tx.cashSession.findFirst({
+        where: { status: "OPEN" },
+      });
+
       const sale = await tx.sale.create({
         data: {
           userId: user.id,
-          total: Number(total.toFixed(2)),
+          customerId: customerId || null,
+          paymentMethod,
+          cashSessionId: openSession?.id ?? null,
+          total: roundedTotal,
           items: { create: saleItemsData },
         },
       });
@@ -84,11 +101,20 @@ export async function createSale(
         });
       }
 
+      if (paymentMethod === "CREDIT" && customerId) {
+        await tx.customer.update({
+          where: { id: customerId },
+          data: { balance: { increment: roundedTotal } },
+        });
+      }
+
       return sale.id;
     });
 
     revalidatePath("/ventas");
     revalidatePath("/inventario");
+    revalidatePath("/clientes");
+    revalidatePath("/caja");
     return { success: true, data: { id: saleId } };
   } catch (err) {
     return {
@@ -130,6 +156,13 @@ export async function cancelSale(saleId: string): Promise<ActionResult> {
         });
       }
 
+      if (sale.paymentMethod === "CREDIT" && sale.customerId) {
+        await tx.customer.update({
+          where: { id: sale.customerId },
+          data: { balance: { decrement: Number(sale.total) } },
+        });
+      }
+
       await tx.sale.update({
         where: { id: saleId },
         data: { status: "CANCELLED", cancelledAt: new Date() },
@@ -138,6 +171,8 @@ export async function cancelSale(saleId: string): Promise<ActionResult> {
 
     revalidatePath("/ventas");
     revalidatePath("/inventario");
+    revalidatePath("/clientes");
+    revalidatePath("/caja");
     return { success: true, data: undefined };
   } catch (err) {
     return {
@@ -145,4 +180,134 @@ export async function cancelSale(saleId: string): Promise<ActionResult> {
       error: err instanceof Error ? err.message : "No se pudo anular la venta",
     };
   }
+}
+
+export async function getSaleItems(saleId: string) {
+  await requireUser();
+
+  const sale = await prisma.sale.findUnique({
+    where: { id: saleId },
+    include: { items: { include: { product: { select: { name: true, stock: true } } } } },
+  });
+
+  if (!sale) return null;
+
+  return {
+    id: sale.id,
+    status: sale.status,
+    paymentMethod: sale.paymentMethod,
+    items: sale.items.map((item) => ({
+      id: item.id,
+      productId: item.productId,
+      productName: item.product.name,
+      quantity: item.quantity,
+      unitPrice: Number(item.unitPrice),
+      subtotal: Number(item.subtotal),
+      availableStock: item.product.stock,
+    })),
+  };
+}
+
+export async function updateSaleItems(
+  saleId: string,
+  updates: { itemId: string; quantity: number }[]
+): Promise<ActionResult> {
+  await requireAdmin();
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      const sale = await tx.sale.findUniqueOrThrow({
+        where: { id: saleId },
+        include: { items: true },
+      });
+
+      if (sale.status !== "COMPLETED") {
+        throw new Error("Solo se pueden editar ventas completadas");
+      }
+
+      let newTotal = 0;
+      const touchedIds = new Set(updates.map((u) => u.itemId));
+
+      for (const update of updates) {
+        const original = sale.items.find((i) => i.id === update.itemId);
+        if (!original) continue;
+
+        const delta = update.quantity - original.quantity;
+
+        if (delta !== 0) {
+          const product = await tx.product.findUniqueOrThrow({
+            where: { id: original.productId },
+          });
+          if (delta > 0 && product.stock < delta) {
+            throw new Error(`Stock insuficiente para "${product.name}"`);
+          }
+
+          await tx.product.update({
+            where: { id: original.productId },
+            data: { stock: { decrement: delta } },
+          });
+
+          await tx.stockMovement.create({
+            data: {
+              productId: original.productId,
+              type: "SALE",
+              quantity: -delta,
+              note: "Corrección de venta",
+              saleId: sale.id,
+            },
+          });
+        }
+
+        if (update.quantity <= 0) {
+          await tx.saleItem.delete({ where: { id: update.itemId } });
+        } else {
+          const newSubtotal = Number(original.unitPrice) * update.quantity;
+          await tx.saleItem.update({
+            where: { id: update.itemId },
+            data: { quantity: update.quantity, subtotal: newSubtotal },
+          });
+          newTotal += newSubtotal;
+        }
+      }
+
+      const untouchedItems = sale.items.filter((i) => !touchedIds.has(i.id));
+      for (const item of untouchedItems) {
+        newTotal += Number(item.subtotal);
+      }
+
+      const remainingCount =
+        untouchedItems.length + updates.filter((u) => u.quantity > 0).length;
+      const oldTotal = Number(sale.total);
+
+      if (remainingCount === 0) {
+        await tx.sale.update({
+          where: { id: saleId },
+          data: { status: "CANCELLED", cancelledAt: new Date(), total: 0 },
+        });
+      } else {
+        await tx.sale.update({ where: { id: saleId }, data: { total: newTotal } });
+      }
+
+      if (sale.paymentMethod === "CREDIT" && sale.customerId) {
+        const finalTotal = remainingCount === 0 ? 0 : newTotal;
+        const totalDelta = finalTotal - oldTotal;
+        if (totalDelta !== 0) {
+          await tx.customer.update({
+            where: { id: sale.customerId },
+            data: { balance: { increment: totalDelta } },
+          });
+        }
+      }
+    });
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "No se pudo editar la venta",
+    };
+  }
+
+  revalidatePath("/ventas");
+  revalidatePath("/inventario");
+  revalidatePath("/clientes");
+  return { success: true, data: undefined };
 }

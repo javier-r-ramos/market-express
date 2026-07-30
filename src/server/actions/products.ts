@@ -259,3 +259,22 @@ export async function createCategory(
   revalidatePath("/inventario");
   return { success: true, data: category };
 }
+
+export async function deleteProduct(
+  id: string
+): Promise<ActionResult<{ deactivated: boolean }>> {
+  await requireAdmin();
+
+  try {
+    await prisma.product.delete({ where: { id } });
+    revalidatePath("/inventario");
+    return { success: true, data: { deactivated: false } };
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2003") {
+      await prisma.product.update({ where: { id }, data: { active: false } });
+      revalidatePath("/inventario");
+      return { success: true, data: { deactivated: true } };
+    }
+    return { success: false, error: "No se pudo eliminar el producto" };
+  }
+}
