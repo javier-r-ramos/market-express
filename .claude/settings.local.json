@@ -66,7 +66,11 @@
       "Bash(mkdir -p \"/Users/javier.r/tienda_soft/src/app/\\(app\\)/clientes/[id]\")",
       "Bash(python3 -c ' *)",
       "Bash(node -e \"console.log\\(require\\('./node_modules/tailwindcss/package.json'\\).version\\)\")",
-      "Bash(./node_modules/.bin/dotenvx run *)"
+      "Bash(./node_modules/.bin/dotenvx run *)",
+      "Bash(curl -s -o /dev/null -w \"HTTP status: %{http_code}\\\\n\" \"https://market-express.vercel.app/login\")",
+      "Bash(curl -s \"https://market-express.vercel.app/login\")",
+      "Bash(rm -f /private/tmp/claude-501/-Users-javier-r-tienda-soft/0961abcb-2735-42f8-bc65-be79a29ffd81/scratchpad/vercel_envs*.json \\\\ *)",
+      "Bash(python3 -c \"import json; json.load\\(open\\('/Users/javier.r/tienda_soft/.claude/settings.local.json'\\)\\); print\\('valid json'\\)\")"
     ]
   }
 }

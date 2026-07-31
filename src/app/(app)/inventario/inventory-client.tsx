@@ -14,6 +14,7 @@ import {
   Search,
   FolderPlus,
   Trash2,
+  FileSpreadsheet,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -42,6 +43,7 @@ import { formatMoney } from "@/lib/format";
 import { ProductFormDialog, type ProductForEdit } from "./product-form-dialog";
 import { StockAdjustmentDialog } from "./stock-adjustment-dialog";
 import { QrCodeDialog } from "./qr-code-dialog";
+import { ImportProductsDialog } from "./import-products-dialog";
 import { findProductByQrCode, createCategory, deleteProduct } from "@/server/actions/products";
 
 type ProductRow = ProductForEdit & {
@@ -69,6 +71,7 @@ export function InventoryClient({
   const [stockProduct, setStockProduct] = useState<ProductRow | null>(null);
   const [qrProduct, setQrProduct] = useState<ProductRow | null>(null);
   const [scannerOpen, setScannerOpen] = useState(false);
+  const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [notFoundCode, setNotFoundCode] = useState<string | null>(null);
@@ -176,6 +179,14 @@ export function InventoryClient({
               >
                 <FolderPlus className="h-4 w-4" />
                 Categoría
+              </Button>
+              <Button
+                variant="outline"
+                className="gap-2"
+                onClick={() => setImportDialogOpen(true)}
+              >
+                <FileSpreadsheet className="h-4 w-4" />
+                Importar Excel
               </Button>
               <Button className="gap-2" onClick={openCreate}>
                 <Plus className="h-4 w-4" />
@@ -347,6 +358,10 @@ export function InventoryClient({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {isAdmin && (
+        <ImportProductsDialog open={importDialogOpen} onOpenChange={setImportDialogOpen} />
+      )}
 
       <Dialog open={Boolean(deleteTarget)} onOpenChange={(o) => !o && setDeleteTarget(null)}>
         <DialogContent className="sm:max-w-xs">
