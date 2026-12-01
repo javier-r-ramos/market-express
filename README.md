@@ -1,5 +1,9 @@
 # Market Express
 
+**[Live demo](https://market-express.vercel.app/)**
+
+> **In English:** management system for neighborhood stores, with QR/barcode inventory, point of sale with store credit, supplier invoices read with OCR, a digital cash register, customers and reports. Built with Next.js, TypeScript, Prisma and PostgreSQL (Supabase). Full documentation below, in Spanish.
+
 Sistema de gestión para tiendas de barrio: inventario con códigos QR/barras,
 ventas (POS) con fiado, facturas de proveedor con OCR, caja registradora
 digital, clientes y reportes.
